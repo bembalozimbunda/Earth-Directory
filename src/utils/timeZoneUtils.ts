@@ -75,6 +75,8 @@ export function getNationLocalTime(timeZoneStr: string = 'UTC', baseDate: Date =
     offsetHours = 0;
   } else if (/EST|EDT/i.test(timeZoneStr)) {
     offsetHours = -5;
+  } else if (/CST \(China\)|HKT/i.test(timeZoneStr)) {
+    offsetHours = 8;
   } else if (/CST|CDT/i.test(timeZoneStr)) {
     offsetHours = -6;
   } else if (/MST|MDT/i.test(timeZoneStr)) {
@@ -83,8 +85,6 @@ export function getNationLocalTime(timeZoneStr: string = 'UTC', baseDate: Date =
     offsetHours = -8;
   } else if (/JST|KST/i.test(timeZoneStr)) {
     offsetHours = 9;
-  } else if (/CST \(China\)|HKT/i.test(timeZoneStr)) {
-    offsetHours = 8;
   } else if (/IST/i.test(timeZoneStr)) {
     offsetHours = 5.5;
   } else if (/AEST/i.test(timeZoneStr)) {
