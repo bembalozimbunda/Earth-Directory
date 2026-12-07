@@ -4,25 +4,28 @@ import { Clock, Globe, Network, MapPin, Phone, Compass } from 'lucide-react';
 export function TimeSyncOverlay() {
   const [timeData, setTimeData] = useState({
     utcTime: new Date(),
-    pulse: false,
-    activeNodes: Math.floor(Math.random() * 5000) + 18500
+    pulse: false
   });
 
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeData(prev => ({
         utcTime: new Date(),
-        pulse: !prev.pulse,
-        activeNodes: prev.activeNodes + (Math.floor(Math.random() * 10) - 3)
+        pulse: !prev.pulse
       }));
     }, 1000);
 
     return () => clearInterval(timer);
   }, []);
 
-  const formatTime = (date: Date) => {
-    return date.toISOString().substring(11, 19);
-  };
+  const formatTime = (date: Date) => date.toISOString().substring(11, 19);
+
+  const formatLocalTime = (date: Date) => date.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  });
 
   return (
     <div className="fixed bottom-0 left-0 w-full bg-zinc-950/95 border-t border-zinc-800/80 backdrop-blur-xl p-2.5 z-40">
@@ -51,19 +54,19 @@ export function TimeSyncOverlay() {
           <div className="flex flex-col items-center">
             <span className="text-[9px] text-zinc-400 uppercase tracking-[0.25em] font-mono mb-1 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              7 Continents Unified Planetary Matrix
+              Continental Directory Index
             </span>
             <div className="flex items-center gap-2">
               <div className="h-px w-6 bg-gradient-to-r from-transparent to-zinc-700"></div>
               <Network className="w-3 h-3 text-blue-400" />
               <div className="flex gap-3 px-2 border-x border-zinc-800">
-                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">AFR <span className="text-emerald-400">{timeData.pulse ? '●' : '○'}</span></span>
-                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">ASI <span className="text-emerald-400">{timeData.pulse ? '○' : '●'}</span></span>
-                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">EUR <span className="text-emerald-400">{timeData.pulse ? '●' : '○'}</span></span>
-                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">NAM <span className="text-emerald-400">{timeData.pulse ? '○' : '●'}</span></span>
-                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">SAM <span className="text-emerald-400">{timeData.pulse ? '●' : '○'}</span></span>
-                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">OCE <span className="text-emerald-400">{timeData.pulse ? '○' : '●'}</span></span>
-                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">ANT <span className="text-emerald-400">{timeData.pulse ? '●' : '○'}</span></span>
+                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">AFR</span>
+                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">ASI</span>
+                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">EUR</span>
+                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">NAM</span>
+                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">SAM</span>
+                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">OCE</span>
+                <span className="text-[9px] text-zinc-400 font-mono tracking-wider">ANT</span>
               </div>
               <Network className="w-3 h-3 text-blue-400" />
               <div className="h-px w-6 bg-gradient-to-l from-transparent to-zinc-700"></div>
@@ -91,8 +94,8 @@ export function TimeSyncOverlay() {
 
           <div className="flex items-center gap-2 text-right">
             <div className="flex flex-col">
-              <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-mono">Planetary Directory Nodes</span>
-              <span className="text-xs text-zinc-200 font-mono tracking-wider">{timeData.activeNodes.toLocaleString()} Active</span>
+              <span className="text-[9px] text-zinc-500 uppercase tracking-widest font-mono">Device Local Time</span>
+              <span className="text-xs text-zinc-200 font-mono tracking-wider">{formatLocalTime(timeData.utcTime)}</span>
             </div>
             <Globe className="w-4 h-4 text-blue-400 animate-spin-slow" />
           </div>
