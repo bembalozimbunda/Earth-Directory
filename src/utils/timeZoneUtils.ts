@@ -9,6 +9,52 @@ export interface NationTimeInfo {
 }
 
 export function getNationLocalTime(timeZoneStr: string = 'UTC', baseDate: Date = new Date()): NationTimeInfo {
+  // Prefer the IANA database for named regions so daylight-saving changes are
+  // handled by the runtime instead of a permanently fixed abbreviation offset.
+  if (timeZoneStr.includes('/')) {
+    try {
+      const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: timeZoneStr,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      });
+      const parts = Object.fromEntries(
+        formatter.formatToParts(baseDate)
+          .filter((part) => part.type !== 'literal')
+          .map((part) => [part.type, part.value])
+      );
+      const year = Number(parts.year);
+      const month = Number(parts.month);
+      const day = Number(parts.day);
+      const hour = Number(parts.hour);
+      const minute = Number(parts.minute);
+      const second = Number(parts.second);
+      const utcAsDisplayed = Date.UTC(year, month - 1, day, hour, minute, second);
+      const instantToSecond = Math.floor(baseDate.getTime() / 1000) * 1000;
+      const offsetMinutes = Math.round((utcAsDisplayed - instantToSecond) / 60000);
+      const sign = offsetMinutes >= 0 ? '+' : '-';
+      const absoluteMinutes = Math.abs(offsetMinutes);
+      const offsetHoursPart = String(Math.floor(absoluteMinutes / 60)).padStart(2, '0');
+      const offsetMinutesPart = String(absoluteMinutes % 60).padStart(2, '0');
+      const utcOffsetFormatted = `UTC${sign}${offsetHoursPart}:${offsetMinutesPart}`;
+
+      return {
+        timeFormatted: `${parts.hour}:${parts.minute}`,
+        timeFormattedWithSeconds: `${parts.hour}:${parts.minute}:${parts.second}`,
+        timeZoneLabel: timeZoneStr,
+        utcOffsetFormatted,
+        isNight: hour < 6 || hour >= 19
+      };
+    } catch {
+      // Unknown region names fall through to the legacy offset/abbreviation parser.
+    }
+  }
+
   let offsetHours = 0;
   
   if (!timeZoneStr) {
