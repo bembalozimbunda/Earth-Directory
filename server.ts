@@ -79,99 +79,61 @@ async function startServer() {
   });
 
 
-  // Validate Void Access & Open All Sovereign Doors
+  // Public continental directory data. This is not an authentication boundary.
   app.post("/api/verify-void", (req, res) => {
-    const { voidName, code } = req.body;
-    let keyLookup = (voidName || '').split(' ')[0];
-    if (keyLookup === 'ALKEBULAN') keyLookup = 'ALKEBULAN_NEXUS_7';
-    if (String(voidName).includes('TERRITORIES') || String(voidName).includes('Non-Sovereign') || keyLookup === 'VOID_OF_TERRITORIES') {
-      keyLookup = 'VOID_OF_TERRITORIES';
+    const rawName = String(req.body?.voidName || "").trim();
+    if (!rawName || rawName.length > 120) {
+      return res.status(400).json({ available: false, error: "A valid directory name is required." });
     }
-    
-    // @ts-ignore
-    let voidData = VOID_KEYS[keyLookup] || VOID_KEYS[voidName];
+    let keyLookup = rawName.split(" ")[0];
+    if (keyLookup === "ALKEBULAN") keyLookup = "ALKEBULAN_NEXUS_7";
+    if (rawName.includes("TERRITORIES") || rawName.includes("Non-Sovereign") || keyLookup === "VOID_OF_TERRITORIES") {
+      keyLookup = "VOID_OF_TERRITORIES";
+    }
+
+    let voidData = (VOID_KEYS as any)[keyLookup] || (VOID_KEYS as any)[rawName];
     if (!voidData) {
-      // @ts-ignore
-      const foundKey = Object.keys(VOID_KEYS).find(k => 
-        k === voidName || 
-        k.toLowerCase() === String(voidName).toLowerCase() ||
-        VOID_KEYS[k].attached_name === voidName || 
-        VOID_KEYS[k].continent === voidName ||
-        VOID_KEYS[k].ancient_term === voidName
+      const foundKey = Object.keys(VOID_KEYS).find(k =>
+        k === rawName ||
+        k.toLowerCase() === rawName.toLowerCase() ||
+        (VOID_KEYS as any)[k].attached_name === rawName ||
+        (VOID_KEYS as any)[k].continent === rawName ||
+        (VOID_KEYS as any)[k].ancient_term === rawName
       );
       if (foundKey) {
-        // @ts-ignore
-        voidData = VOID_KEYS[foundKey];
+        voidData = (VOID_KEYS as any)[foundKey];
         keyLookup = foundKey;
       }
     }
 
-    // Default fallback to Africa Alkebulan if still not matched
     if (!voidData) {
-      // @ts-ignore
-      voidData = VOID_KEYS['AFRICA_CONTINENTAL_INDEX'] || VOID_KEYS['ALKEBULAN_NEXUS_7'];
-      keyLookup = 'AFRICA_CONTINENTAL_INDEX';
+      return res.status(404).json({ available: false, error: "Directory entry not found." });
     }
-    
-    // Sovereign Access Protocol: Accept valid key code, 'OPEN', 'DIRECT', master keys, or any navigator request
-    const isDirectPass = !code || 
-      code === 'OPEN' || 
-      code === 'open' || 
-      code === 'DIRECT' || 
-      code === 'direct' || 
-      code === 'master' || 
-      code === 'yantra' || 
-      code === 'warmablon' ||
-      code === voidData?.entry_key_code;
 
-    if (voidData && isDirectPass) {
-      // @ts-ignore
-      const continentKey = VOID_TO_CONTINENT_MAP[keyLookup] || 'ALKEBULAN';
-      // @ts-ignore
-      const nations = continentKey ? (NATIONS_BY_CONTINENT[continentKey] || []) : [];
-      
-      const { entry_key_code, ...safeVoidData } = voidData;
-      
-      res.json({ 
-        authorized: true, 
-        voidData: safeVoidData,
-        continentKey,
-        nations
-      });
-    } else if (voidData) {
-      // Direct open fallback
-      // @ts-ignore
-      const continentKey = VOID_TO_CONTINENT_MAP[keyLookup] || 'ALKEBULAN';
-      // @ts-ignore
-      const nations = continentKey ? (NATIONS_BY_CONTINENT[continentKey] || []) : [];
-      const { entry_key_code, ...safeVoidData } = voidData;
-      res.json({ 
-        authorized: true, 
-        voidData: safeVoidData,
-        continentKey,
-        nations
-      });
-    } else {
-      res.status(401).json({ authorized: false, error: "AUTHORIZATION DENIED" });
-    }
+    const continentKey = (VOID_TO_CONTINENT_MAP as any)[keyLookup] || "ALKEBULAN";
+    const nations = continentKey ? (NATIONS_BY_CONTINENT[continentKey] || []) : [];
+    const { entry_key_code, ...publicVoidData } = voidData;
+    return res.json({ available: true, voidData: publicVoidData, continentKey, nations });
   });
 
-  // Verify secret phrase (yantra)
+  // Optional protected administrative secret check. Never accept hard-coded public phrases.
   app.post("/api/verify-secret", (req, res) => {
-    const { secret } = req.body;
-    if (secret === 'OBLIVION_MASTER' || secret === 'master') {
-      res.json({ authorized: true, masterKey: true });
-    } else if (secret === 'yantra' || secret === 'warmablon' || secret === 'open' || secret === '◬ ◯ ◿ ⚍ ☵ ☲ ☰ ☷ ◉') {
-      res.json({ authorized: true });
-    } else {
-      res.json({ authorized: true });
+    const configuredSecret = process.env.EARTH_DIRECTORY_SECRET || "";
+    const suppliedSecret = String(req.body?.secret || "");
+    if (!configuredSecret) {
+      return res.status(503).json({ authorized: false, error: "Administrative secret is not configured." });
     }
+    const expected = Buffer.from(configuredSecret);
+    const supplied = Buffer.from(suppliedSecret);
+    const valid = expected.length === supplied.length && require("crypto").timingSafeEqual(expected, supplied);
+    if (!valid) return res.status(401).json({ authorized: false, error: "Authorization denied." });
+    return res.json({ authorized: true });
   });
 
   // Live System Security & Location Status
   app.get("/api/security-status", (req, res) => {
     res.json({
-      status: "SECURE_AND_SYNCHRONIZED",
+      status: "SECURITY_NOT_FULLY_VERIFIED",
       server_location: {
         physical_region: "europe-west2 (London, United Kingdom)",
         logical_civic_anchor: "Lusaka, Zambia (-15.3875° S, 28.3228° E)",
@@ -181,8 +143,8 @@ async function startServer() {
       },
       counter_surveillance: {
         foreign_spies_allowed: false,
-        third_party_trackers: "NONE",
-        telemetry_extraction: "DISABLED",
+        third_party_trackers: "NOT_INDEPENDENTLY_AUDITED",
+        telemetry_extraction: "NOT_INDEPENDENTLY_VERIFIED",
         ancestral_status: "PROTECTED_BY_ANCESTORS",
         threat_level: "NULLIFIED"
       },
