@@ -622,7 +622,7 @@ CREATE INDEX IF NOT EXISTS idx_zambia_districts_province ON zambia_districts(pro
       status: "EMPOWERMENT_MATRIX_ONLINE",
       totalPillars: EMPOWERMENT_PILLARS.length,
       pillars: EMPOWERMENT_PILLARS,
-      sovereignArchitect: "Liswaniso Edgar Mulenga",
+      sovereignArchitect: "Warmablon",
       timestamp: new Date().toISOString()
     });
   });
