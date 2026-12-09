@@ -19,7 +19,7 @@ A sovereign, full-stack digital planetary atlas, central banking telemetry grid,
 
 2. **Global Central Bank Telemetry & Sovereign Monetary Grid**:
    - **198+ Central Bank Registry**: Active policy benchmarks, reserve currencies, and international financial authorities (Bank of Zambia, Federal Reserve, European Central Bank, Bank of England, South African Reserve Bank, People's Bank of China, Bank of Japan, Swiss National Bank, etc.).
-   - **BoZ Kwacha Dawn & Commodity Parity**: Anchored to the Bank of Zambia (`ZMW` @ 432 Hz) with real-time commodity parity baselines (LME Copper, Fort Knox Gold, Swiss Alpine Bullion).
+   - **BoZ Kwacha Dawn & Commodity Parity**: Anchored to the Bank of Zambia (`ZMW` @ 432 Hz) with illustrative commodity-parity examples (not live market data) (LME Copper, Fort Knox Gold, Swiss Alpine Bullion).
    - **Sovereign Frequency Lattice**: All 198+ banking nodes mapped to calibrated Solfeggio acoustic harmonics.
 
 3. **SADC Regional Transit & Trade Corridors Matrix**:
@@ -42,7 +42,7 @@ A sovereign, full-stack digital planetary atlas, central banking telemetry grid,
 
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS, Lucide Icons, Web Audio API (dual-oscillator harmonic acoustic synthesis).
 - **Backend**: Express.js server on Node.js (bundled to CommonJS `dist/server.cjs` via esbuild and executed with tsx in dev).
-- **Database & Persistence**: Google Cloud Firestore multi-region persistence with local volatile memory fallback.
+- **Database & Persistence**: Optional Google Cloud Firestore persistence when credentials/configuration are present; otherwise selected runtime state is volatile.
 - **Port & Host**: Hardcoded to bind to `0.0.0.0:3000` behind reverse proxy.
 
 ---
@@ -95,3 +95,19 @@ npm start
 ---
 
 *Universal Earth Directory (WARMABLON) • Open Architecture for Sovereign Digital Intelligence.*
+
+
+## Commercial-readiness and data-truth notes
+
+This repository contains a broad directory and reference-data prototype. It is not yet a verified live financial, border, banking, security or telemetry service.
+
+- The Kwacha/currency endpoint currently uses fixed illustrative base values and time-based cosmetic movement. It is **not** connected to live Bank of Zambia, LME or foreign-exchange feeds. Do not use it for quotes, trading, invoices or financial decisions.
+- The bank synchronization and frequency endpoints return configured/static demonstration values, not independently measured live network telemetry.
+- The security-status endpoint reports configuration state only. It does not certify the application as secure.
+- Public directory endpoints expose reference data. The continental index route is intentionally public and is not an authentication boundary.
+- Administrative write routes require the server environment variable `EARTH_DIRECTORY_ADMIN_TOKEN` and an `x-admin-token` header. The optional secret check requires `EARTH_DIRECTORY_SECRET`. Keep both values out of source control and browser code.
+- Administrative actions remain disabled until those secrets are configured. Never place these secrets in frontend code or commit a real `.env` file.
+- New developer reviews are unverified submissions. Do not present them as verified identities or endorsements.
+- Firestore is only initialized when the configuration file and server credentials are available. Confirm persistence in the actual deployment before relying on it.
+
+Before offering this as a paid service, run the production build, test every public API route, validate geographic/currency data against authoritative sources, add rate limits and audit logging, review privacy/data-retention obligations, and arrange independent security testing.
