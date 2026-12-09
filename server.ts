@@ -1,4 +1,5 @@
 import express from "express";
+import { timingSafeEqual } from "node:crypto";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import { VOID_KEYS } from "./server/data/void_keys.js";
@@ -125,7 +126,7 @@ async function startServer() {
     }
     const expected = Buffer.from(configuredSecret);
     const supplied = Buffer.from(suppliedSecret);
-    const valid = expected.length === supplied.length && require("crypto").timingSafeEqual(expected, supplied);
+    const valid = expected.length === supplied.length && timingSafeEqual(expected, supplied);
     if (!valid) return res.status(401).json({ authorized: false, error: "Authorization denied." });
     return res.json({ authorized: true });
   });
