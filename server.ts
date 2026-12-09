@@ -146,24 +146,14 @@ async function startServer() {
     return res.json({ authorized: true });
   });
 
-  // Live System Security & Location Status
+  // Report observable configuration only; do not assert security controls that have not been audited.
   app.get("/api/security-status", (req, res) => {
     res.json({
       status: "SECURITY_NOT_FULLY_VERIFIED",
-      server_location: {
-        physical_region: "europe-west2 (London, United Kingdom)",
-        logical_civic_anchor: "Lusaka, Zambia (-15.3875° S, 28.3228° E)",
-        timezone: "Central Africa Time (CAT / UTC+2)",
-        root_telecom_prefix: "+260",
-        base_harmonic_frequency: "432 Hz (Alkebulan Root)"
-      },
-      counter_surveillance: {
-        foreign_spies_allowed: false,
-        third_party_trackers: "NOT_INDEPENDENTLY_AUDITED",
-        telemetry_extraction: "NOT_INDEPENDENTLY_VERIFIED",
-        ancestral_status: "PROTECTED_BY_ANCESTORS",
-        threat_level: "NULLIFIED"
-      },
+      administrative_writes: process.env.EARTH_DIRECTORY_ADMIN_TOKEN ? "TOKEN_CONFIGURED" : "DISABLED_UNTIL_TOKEN_CONFIGURED",
+      administrative_secret_check: process.env.EARTH_DIRECTORY_SECRET ? "CONFIGURED" : "DISABLED_UNTIL_SECRET_CONFIGURED",
+      database_persistence: db ? "FIRESTORE_INITIALIZED" : "NOT_CONFIGURED_OR_UNAVAILABLE",
+      public_directory_routes: "READ_ONLY_PUBLIC_DATA",
       timestamp: new Date().toISOString()
     });
   });
@@ -223,7 +213,7 @@ async function startServer() {
     const copperParityIndex = +((copperSpotUsdPerTonne / 10000) * (baseZmwUsd / 27.0)).toFixed(4);
 
     res.json({
-      status: "KWACHA_DAWN_FREQUENCY_AMPLIFIED",
+      status: "ILLUSTRATIVE_DEMO_VALUES_NOT_LIVE_MARKET_DATA",
       timestamp: now.toISOString(),
       origin_epicenter: {
         currency: "Zambian Kwacha",
