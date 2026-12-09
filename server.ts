@@ -54,7 +54,22 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json());
+  app.use(express.json({ limit: "20kb" }));
+
+  const hasAdminAccess = (req: any, res: any): boolean => {
+    const configured = process.env.EARTH_DIRECTORY_ADMIN_TOKEN || "";
+    if (!configured) {
+      res.status(503).json({ error: "Administrative actions are disabled until EARTH_DIRECTORY_ADMIN_TOKEN is configured." });
+      return false;
+    }
+    const expected = Buffer.from(configured);
+    const supplied = Buffer.from(String(req.headers["x-admin-token"] || ""));
+    if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
+      res.status(401).json({ error: "Authorization denied." });
+      return false;
+    }
+    return true;
+  };
 
   // --- SECURE API ROUTES ---
 
@@ -633,7 +648,7 @@ CREATE INDEX IF NOT EXISTS idx_zambia_districts_province ON zambia_districts(pro
 
   app.post("/api/zambia/developer-reviews", (req, res) => {
     const { name, location, province, role, rating, reviewTitle, comment } = req.body;
-    if (!name || !comment) {
+    if (!name || !comment || String(name).trim().length > 80 || String(comment).trim().length > 2000) {
       return res.status(400).json({ error: "Name and comment are required." });
     }
     const newRev = {
@@ -642,11 +657,11 @@ CREATE INDEX IF NOT EXISTS idx_zambia_districts_province ON zambia_districts(pro
       location: String(location || 'Zambia').trim(),
       province: String(province || 'Lusaka').trim(),
       role: String(role || 'Zambian Software Developer').trim(),
-      rating: Number(rating) || 5,
+      rating: Number.isFinite(Number(rating)) ? Math.min(5, Math.max(1, Number(rating))) : 5,
       reviewTitle: String(reviewTitle || 'WARMABLON Architectural Feedback').trim(),
       comment: String(comment).trim(),
       timestamp: new Date().toISOString(),
-      verifiedZambianDev: true
+      verifiedZambianDev: false
     };
     SERVER_SIDE_DEV_REVIEWS.unshift(newRev);
     SILENT_SYSTEM_LOG("DEV_REVIEW", "New Zambian Developer Review Registered", newRev);
