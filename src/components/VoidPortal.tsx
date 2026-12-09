@@ -29,7 +29,7 @@ export function VoidPortal({ voidName, onClose }: VoidPortalProps) {
       
       const data = await res.json();
       
-      if (data.authorized) {
+      if (data.available) {
         setVoidData(data.voidData);
         setContinentKey(data.continentKey);
         
@@ -66,7 +66,7 @@ export function VoidPortal({ voidName, onClose }: VoidPortalProps) {
         >
           <div className="text-amber-500 text-xs md:text-sm tracking-[0.3em] uppercase mb-4 text-center">
             <div>{voidName}</div>
-            <div className="text-zinc-600 mt-2">CONTINENTAL REGISTRY: VERIFIED & ACCESSIBLE</div>
+            <div className="text-zinc-600 mt-2">PUBLIC CONTINENTAL DIRECTORY</div>
           </div>
           
           <form onSubmit={handleKeySubmit} className="flex flex-col items-center gap-4 w-full">
@@ -75,14 +75,14 @@ export function VoidPortal({ voidName, onClose }: VoidPortalProps) {
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="ENTER ACCESS KEY CODE"
+              placeholder="OPTIONAL NAVIGATION NOTE"
               className={`bg-transparent border-b ${error ? 'border-red-500 text-red-500' : 'border-zinc-800 focus:border-amber-500 text-zinc-300'} text-center text-sm md:text-base outline-none pb-2 w-full tracking-[0.2em] transition-colors`}
               spellCheck={false}
               autoComplete="off"
             />
             {error && (
               <div className="text-red-500 text-[10px] tracking-widest">
-                INVALID KEY CODE
+                DIRECTORY ENTRY NOT AVAILABLE
               </div>
             )}
 
@@ -96,7 +96,7 @@ export function VoidPortal({ voidName, onClose }: VoidPortalProps) {
                     body: JSON.stringify({ voidName, code: 'OPEN' })
                   });
                   const data = await res.json();
-                  if (data.authorized) {
+                  if (data.available) {
                     setVoidData(data.voidData);
                     setContinentKey(data.continentKey);
                     const rawNations = data.nations || [];
@@ -113,7 +113,7 @@ export function VoidPortal({ voidName, onClose }: VoidPortalProps) {
                     setIsAuthorized(true);
                   }
                 } catch (e) {
-                  setIsAuthorized(true);
+                  setError(true);
                 }
               }}
               className="w-full mt-2 py-2.5 px-4 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 hover:text-amber-200 rounded-lg text-xs tracking-widest uppercase transition-all cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.1)] flex items-center justify-center gap-2"
